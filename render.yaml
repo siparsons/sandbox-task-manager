@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: health-protection-workspace
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: NEXT_PUBLIC_EPHEMERAL_DEMO
+        value: "1"
+      - key: DATA_DIR
+        value: /tmp/health-protection-workspace

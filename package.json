@@ -1,0 +1,45 @@
+{
+  "name": "health-protection-workspace",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1",
+    "predev": "node scripts/sync-assets.mjs",
+    "build": "next build --webpack",
+    "prebuild": "node scripts/sync-assets.mjs",
+    "start": "next start --hostname 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app components/workspace domain server data tests",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "node tests/browser.smoke.mjs",
+    "format:check": "prettier --check app components/workspace domain server data tests scripts README.md render.yaml"
+  },
+  "dependencies": {
+    "@ministryofjustice/frontend": "12.0.1",
+    "govuk-frontend": "6.6.0",
+    "lucide-react": "1.31.0",
+    "next": "16.3.4",
+    "papaparse": "5.7.1",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "read-excel-file": "9.3.20",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.19",
+    "@types/papaparse": "5.3.16",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "axe-core": "4.14.1",
+    "eslint": "9.39.4",
+    "eslint-config-next": "16.3.4",
+    "playwright": "1.62.1",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}
