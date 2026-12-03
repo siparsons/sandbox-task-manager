@@ -64,7 +64,11 @@ const headings: Record<View, string> = {
     "Rule-based helpers that bring the next action into the team’s queue.",
 };
 
-export function WorkspaceApp() {
+export function WorkspaceApp({
+  protectedPreview = false,
+}: {
+  protectedPreview?: boolean;
+}) {
   const {
     data,
     viewerId,
@@ -314,6 +318,13 @@ export function WorkspaceApp() {
           </span>
         </Link>
         <div className="header-user">
+          {protectedPreview && (
+            <form action="/api/access/logout" method="post">
+              <button type="submit" className="preview-lock">
+                Lock preview
+              </button>
+            </form>
+          )}
           <span className="private-label">DEMO PREVIEW</span>
           <Avatar name={viewer.name} />
           <label>

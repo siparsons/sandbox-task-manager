@@ -13,10 +13,12 @@
     "prebuild": "node scripts/sync-assets.mjs",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint app components/workspace domain server data tests",
+    "lint": "eslint app components/workspace domain server data tests proxy.ts scripts/preview-credentials.ts",
     "test": "tsx --test tests/*.test.ts",
     "test:browser": "node tests/browser.smoke.mjs",
-    "format:check": "prettier --check app components/workspace domain server data tests scripts README.md render.yaml"
+    "test:access": "node tests/access.smoke.mjs",
+    "preview:credentials": "tsx scripts/preview-credentials.ts",
+    "format:check": "prettier --check app components/workspace domain server data tests scripts proxy.ts README.md render.yaml"
   },
   "dependencies": {
     "@ministryofjustice/frontend": "12.0.1",

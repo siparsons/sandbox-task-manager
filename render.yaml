@@ -19,3 +19,7 @@ services:
         value: "1"
       - key: DATA_DIR
         value: /tmp/health-protection-workspace
+      - key: PREVIEW_PASSWORD_HASH
+        sync: false
+      - key: PREVIEW_SESSION_SECRET
+        generateValue: true

@@ -3,8 +3,12 @@ import { cookies } from "next/headers";
 import { people } from "../data/demo";
 import { WorkflowError } from "../domain/workflow";
 import { ensureWorkspace } from "./repository";
+import { requestOrigin } from "./origin";
+import { accessCookieName, hasPreviewAccess } from "./preview-access";
 
 export async function requestContext(request: Request) {
+  if (!hasPreviewAccess((await cookies()).get(accessCookieName)?.value))
+    throw new WorkflowError("Enter the preview password to continue.", 401);
   if (request.method !== "GET") {
     const origin = request.headers.get("origin");
     if (origin && origin !== requestOrigin(request))
@@ -19,16 +23,6 @@ export async function requestContext(request: Request) {
   const workspaceId = await anonymousWorkspace(request);
   await ensureWorkspace(workspaceId);
   return { workspaceId, actor };
-}
-
-function requestOrigin(request: Request): string {
-  // Render terminates TLS before forwarding requests to the Node server.
-  // RENDER_EXTERNAL_URL is supplied by Render, never by a visitor's headers.
-  return (
-    process.env.APP_ORIGIN ||
-    process.env.RENDER_EXTERNAL_URL ||
-    new URL(request.url).origin
-  );
 }
 
 async function anonymousWorkspace(request: Request): Promise<string> {

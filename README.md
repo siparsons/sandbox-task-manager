@@ -22,6 +22,8 @@ npm start -- --port 5173
 npm run test:browser
 ```
 
+Production builds require the preview password configuration described below. Local development remains open unless those variables are supplied.
+
 The browser suite requires Playwright Chromium and a running local app. It covers concurrent claims, accepted collaboration, handover, atomic work switching, drag-and-drop, filtered and busy boards, contacts, attachments, bot progress and visitor isolation. It also runs automated accessibility checks on desktop and mobile views. Reports are saved in `outputs/`.
 
 ## Render deployment
@@ -31,11 +33,23 @@ The browser suite requires Playwright Chromium and a running local app. It cover
 1. Push this repository to the intended GitHub account as a private repository.
 2. Connect that repository to the intended Render account.
 3. Validate the Blueprint with `render blueprints validate render.yaml`, then apply it.
-4. Verify `/api/health`, load the public URL without signing in, and exercise a task change and a bot run.
+4. Configure preview access as described below, then deploy. Verify that the public URL asks for the password and that `/api/bootstrap` rejects requests without a valid access session. After signing in, exercise a task change and a bot run.
 
 The build is `npm ci --include=dev && npm run build`; the start command is `npm start`. Render supplies the port and `RENDER_EXTERNAL_URL`. The temporary data directory is `/tmp/health-protection-workspace`, matching `DATA_DIR`. Migrations run when the service first opens the database. `NEXT_PUBLIC_EPHEMERAL_DEMO=1` displays the reset notice. No deployment credentials are stored in the repository.
 
 For a custom domain, set `APP_ORIGIN` to its full HTTPS origin so the API accepts requests from it. The demo does not require a login provider or an external application backend.
+
+### Preview password
+
+Run `npm run preview:credentials` to generate a random password, its salted scrypt hash and a session-signing secret. The command writes `.env.preview-access` and `outputs/preview-password.txt`; both are excluded from Git. It refuses to overwrite an existing configuration file.
+
+Set `PREVIEW_PASSWORD_HASH` and `PREVIEW_SESSION_SECRET` on the existing Render service using the values in `.env.preview-access`, then deploy. Keep these values in Render's environment settings; the Blueprint contains only placeholders for new services. Share the password from `outputs/preview-password.txt` with intended reviewers.
+
+The password gate covers pages, APIs and attachments. Access uses an HTTP-only, signed cookie lasting eight hours, marked Secure on HTTPS. Lock preview clears that cookie. Rotating either configured value invalidates existing access sessions. Missing or invalid configuration closes access in production; only the sign-in page, its static assets and the data-free health check remain public. Login verification is limited to 30 attempts per minute per instance.
+
+For a local production check, set `APP_ORIGIN=http://127.0.0.1:5173` and run `node --env-file=.env.preview-access node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 5173`. Use the same origin and port in the browser. The password gate is separate from each visitor's isolated demo workspace and from the demonstration role selector.
+
+Set `PREVIEW_TEST_PASSWORD` when running the browser suite against a protected local app. `npm run test:access` specifically verifies the gate, incorrect passwords, API and attachment protection, session cookies, locking, throttling and sign-in accessibility. Set `PREVIEW_URL` to the local server address (the access suite defaults to port 5175).
 
 ## Data and execution
 

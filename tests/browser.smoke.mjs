@@ -108,6 +108,19 @@ async function selectUser(id) {
     })
     .waitFor();
 }
+async function unlockPreview(target) {
+  if (new URL(target.url()).pathname !== "/access") return;
+  assert.ok(
+    process.env.PREVIEW_TEST_PASSWORD,
+    "Set PREVIEW_TEST_PASSWORD when checking a protected local preview.",
+  );
+  await target
+    .getByLabel("Preview password", { exact: true })
+    .fill(process.env.PREVIEW_TEST_PASSWORD);
+  await target
+    .getByRole("button", { name: "Open preview", exact: true })
+    .click();
+}
 async function openView(name) {
   await page
     .getByRole("navigation", { name: "Main navigation" })
@@ -132,6 +145,7 @@ async function waitForRun(id) {
 
 try {
   await page.goto(base);
+  await unlockPreview(page);
   await page
     .getByRole("heading", { name: "Team workspace", exact: true })
     .waitFor({ timeout: 60000 });
@@ -153,7 +167,7 @@ try {
     },
   );
   await check(
-    "Anonymous sessions open without sign-in, persist changes and isolate visitors",
+    "Visitor sessions persist changes and isolate browsers",
     async () => {
       assert.equal(new URL(page.url()).pathname, "/");
       const cookie = (await context.cookies()).find(
@@ -166,6 +180,7 @@ try {
       try {
         const secondPage = await second.newPage();
         await secondPage.goto(base);
+        await unlockPreview(secondPage);
         await secondPage
           .getByRole("heading", { name: "Team workspace", exact: true })
           .waitFor();

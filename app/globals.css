@@ -319,6 +319,22 @@ label {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
+}
+.preview-lock {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #b1b4b6;
+  padding: 6px 10px;
+  font-size: 0.875rem;
+}
+.preview-lock:hover {
+  background: #163b44;
+}
+.preview-access {
+  max-width: 640px;
+  padding: 48px 24px;
+  margin: 0 auto;
 }
 .header-user label > span {
   display: block;

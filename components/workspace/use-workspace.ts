@@ -42,7 +42,10 @@ export function useWorkspace() {
       if (!response.ok) {
         const body = (await response.json().catch(() => ({}))) as {
           error?: string;
+          code?: string;
         };
+        if (body.code === "PREVIEW_ACCESS_REQUIRED")
+          window.location.replace("/access");
         throw new Error(body.error || `Request failed (${response.status})`);
       }
       return response.json() as Promise<T>;
